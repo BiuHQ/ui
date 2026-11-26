@@ -1,0 +1,13 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme",
+  "type": "registry:ui",
+  "files": [
+    {
+      "path": "packages/ui/src/theme.tsx",
+      "type": "registry:ui",
+      "target": "@ui/biu/theme.tsx",
+      "content": "'use client';\nimport { useEffect, useLayoutEffect, useRef } from 'react';\n\nexport type BiuThemeDefinition = { id: string; css: string };\n\nconst useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;\nconst themeStack: { token: object; id: string | undefined }[] = [];\nlet rootInitialTheme: string | null = null;\n\nfunction syncRootTheme() {\n  const root = document.documentElement;\n  if (!themeStack.length) {\n    if (rootInitialTheme === null) root.removeAttribute('data-biu-theme');\n    else root.setAttribute('data-biu-theme', rootInitialTheme);\n    rootInitialTheme = null;\n    return;\n  }\n  const activeId = themeStack[themeStack.length - 1].id;\n  if (activeId) root.setAttribute('data-biu-theme', activeId);\n  else root.removeAttribute('data-biu-theme');\n}\n\nexport function BiuTheme({ theme }: { theme?: BiuThemeDefinition }) {\n  const token = useRef<object | null>(null);\n  if (!token.current) token.current = {};\n  useIsomorphicLayoutEffect(() => {\n    const id = theme?.id;\n    const entry = themeStack.find(item => item.token === token.current);\n    if (entry) {\n      entry.id = id;\n    } else {\n      if (!themeStack.length) rootInitialTheme = document.documentElement.getAttribute('data-biu-theme');\n      themeStack.push({ token: token.current!, id });\n    }\n    syncRootTheme();\n  }, [theme]);\n  useIsomorphicLayoutEffect(() => () => {\n    const index = themeStack.findIndex(item => item.token === token.current);\n    if (index >= 0) themeStack.splice(index, 1);\n    syncRootTheme();\n  }, []);\n  return theme ? <style href={`biu-theme-${theme.id}`} precedence=\"biu-theme\">{theme.css}</style> : null;\n}\n"
+    }
+  ]
+}

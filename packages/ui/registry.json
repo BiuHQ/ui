@@ -1,0 +1,611 @@
+{
+  "name": "biu",
+  "baseUiDependency": "@base-ui/react@1.9.0",
+  "items": [
+    {
+      "name": "scroll-area",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/scroll-area.tsx",
+          "target": "@ui/biu/scroll-area.tsx"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/radio-group.tsx",
+          "target": "@ui/biu/radio-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chip-group",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/chip-group.tsx",
+          "target": "@ui/biu/chip-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/calendar.tsx",
+          "target": "@ui/biu/calendar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/pagination.tsx",
+          "target": "@ui/biu/pagination.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/dropdown-menu.tsx",
+          "target": "@ui/biu/dropdown-menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/badge.tsx",
+          "target": "@ui/biu/badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/card.tsx",
+          "target": "@ui/biu/card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/button.tsx",
+          "target": "@ui/biu/button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/input.tsx",
+          "target": "@ui/biu/input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "text-area",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/text-area.tsx",
+          "target": "@ui/biu/text-area.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tag-input",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/tag-input.tsx",
+          "target": "@ui/biu/tag-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/select.tsx",
+          "target": "@ui/biu/select.tsx"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/checkbox.tsx",
+          "target": "@ui/biu/checkbox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/switch.tsx",
+          "target": "@ui/biu/switch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/tabs.tsx",
+          "target": "@ui/biu/tabs.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/dialog.tsx",
+          "target": "@ui/biu/dialog.tsx"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/popover.tsx",
+          "target": "@ui/biu/popover.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/tooltip.tsx",
+          "target": "@ui/biu/tooltip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "toaster",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/toaster.tsx",
+          "target": "@ui/biu/toaster.tsx"
+        }
+      ]
+    },
+    {
+      "name": "command-menu",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "registryDependencies": [
+        "scroll-area"
+      ],
+      "files": [
+        {
+          "path": "components/command-menu.tsx",
+          "target": "@ui/biu/command-menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "button-group",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/button-group.tsx",
+          "target": "@ui/biu/button-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-button",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/icon-button.tsx",
+          "target": "@ui/biu/icon-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "registryDependencies": [
+        "tag-input"
+      ],
+      "files": [
+        {
+          "path": "components/combobox.tsx",
+          "target": "@ui/biu/combobox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "registryDependencies": [
+        "pagination",
+        "scroll-area"
+      ],
+      "files": [
+        {
+          "path": "components/data-table.tsx",
+          "target": "@ui/biu/data-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/avatar.tsx",
+          "target": "@ui/biu/avatar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/breadcrumb.tsx",
+          "target": "@ui/biu/breadcrumb.tsx"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "registryDependencies": [
+        "scroll-area"
+      ],
+      "files": [
+        {
+          "path": "components/drawer.tsx",
+          "target": "@ui/biu/drawer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/context-menu.tsx",
+          "target": "@ui/biu/context-menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "registryDependencies": [
+        "avatar",
+        "dropdown-menu",
+        "scroll-area"
+      ],
+      "files": [
+        {
+          "path": "components/sidebar.tsx",
+          "target": "@ui/biu/sidebar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/resizable.tsx",
+          "target": "@ui/biu/resizable.tsx"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/separator.tsx",
+          "target": "@ui/biu/separator.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/spinner.tsx",
+          "target": "@ui/biu/spinner.tsx"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/skeleton.tsx",
+          "target": "@ui/biu/skeleton.tsx"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/empty-state.tsx",
+          "target": "@ui/biu/empty-state.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chat-composer",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "registryDependencies": [
+        "dropdown-menu",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/chat-composer.tsx",
+          "target": "@ui/biu/chat-composer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-message",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "registryDependencies": [
+        "avatar",
+        "hover-card",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/ai-message.tsx",
+          "target": "@ui/biu/ai-message.tsx"
+        }
+      ]
+    },
+    {
+      "name": "thinking-loader",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/thinking-loader.tsx",
+          "target": "@ui/biu/thinking-loader.tsx"
+        }
+      ]
+    },
+    {
+      "name": "thinking-state",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/thinking-state.tsx",
+          "target": "@ui/biu/thinking-state.tsx"
+        }
+      ]
+    },
+    {
+      "name": "otp-input",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/otp-input.tsx",
+          "target": "@ui/biu/otp-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/hover-card.tsx",
+          "target": "@ui/biu/hover-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "app-shell-flat",
+      "tier": "free",
+      "type": "registry:block",
+      "baseUi": true,
+      "registryDependencies": [
+        "tokens",
+        "avatar",
+        "button",
+        "command-menu",
+        "dialog",
+        "dropdown-menu",
+        "empty-state",
+        "icon-button",
+        "scroll-area",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/app-shell-flat.tsx",
+          "target": "@ui/biu/app-shell-flat.tsx"
+        }
+      ]
+    },
+    {
+      "name": "auth-screen",
+      "tier": "free",
+      "type": "registry:block",
+      "baseUi": false,
+      "registryDependencies": [
+        "tokens",
+        "badge",
+        "button",
+        "input",
+        "otp-input",
+        "separator"
+      ],
+      "files": [
+        {
+          "path": "components/auth-screen.tsx",
+          "target": "@ui/biu/auth-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tokens",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "tokens.tsx",
+          "target": "@ui/biu/tokens.tsx"
+        }
+      ]
+    },
+    {
+      "name": "theme-dark",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "appearance.tsx",
+          "target": "@ui/biu/appearance.tsx"
+        }
+      ]
+    },
+    {
+      "name": "theme",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "theme.tsx",
+          "target": "@ui/biu/theme.tsx"
+        }
+      ]
+    }
+  ]
+}

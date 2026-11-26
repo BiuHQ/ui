@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "combobox",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "https://ui.biu.dev/r/0.1.0/tag-input.json"
+  ],
+  "files": [
+    {
+      "path": "packages/ui/src/components/combobox.tsx",
+      "type": "registry:ui",
+      "target": "@ui/biu/combobox.tsx",
+      "content": "'use client';\nimport { useMemo, useRef, type ReactNode } from 'react';\nimport { TagInput, type TagInputOption, type TagInputProps } from './tag-input';\n\nexport type ComboboxOption = TagInputOption & { avatar?: boolean | string; color?: string };\nexport type ComboboxProps = Omit<TagInputProps, 'options' | 'onChange' | 'onCreate' | 'comboboxBehavior'> & {\n  options: readonly ComboboxOption[];\n  onChange?: (value: string[], options: ComboboxOption[]) => void;\n  onCreate?: (text: string) => ComboboxOption | void;\n};\n\nfunction renderOptionIcon(option: ComboboxOption): ReactNode {\n  if (option.icon) return option.icon;\n  if (option.avatar) return typeof option.avatar === 'string'\n    ? <img src={option.avatar} alt=\"\" style={{width:20,height:20,borderRadius:'50%'}}/>\n    : <span data-biu=\"combobox-avatar\" style={{display:'grid',placeItems:'center',width:20,height:20,borderRadius:'50%',background:'var(--biu-combobox-avatar-background, #ececec)',color:'var(--biu-combobox-avatar-color, inherit)',fontSize:'var(--biu-combobox-avatar-font-size, 8px)',lineHeight:1}}>{option.label.split(/\\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase()}</span>;\n  if (option.color) return <span style={{width:8,height:8,borderRadius:'50%',background:option.color}}/>;\n}\n\nexport function Combobox({ options, onChange, onCreate, ...props }: ComboboxProps) {\n  const created = useRef<ComboboxOption[]>([]);\n  const mappedOptions = useMemo(() => options.map(option => ({ ...option, icon: renderOptionIcon(option) })), [options]);\n  return <TagInput {...props} comboboxBehavior options={mappedOptions} onCreate={text => {\n    const raw = onCreate?.(text) || {value:text,label:text};\n    const option = { ...raw, icon: renderOptionIcon(raw) };\n    created.current = [...created.current.filter(item => item.value !== raw.value), raw];\n    return option;\n  }} onChange={value => onChange?.(value, value.map(item => options.find(option => option.value === item) ?? created.current.find(option => option.value === item) ?? { value: item, label: item }))}/>;\n}\n"
+    }
+  ]
+}

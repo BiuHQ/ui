@@ -1,0 +1,43 @@
+{
+  "name": "@biudev/cli",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "CLI installer for BIU UI components (zero Tailwind, single-file React 19 components).",
+  "type": "module",
+  "bin": {
+    "biuui": "./src/index.mjs"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "semver": "7.8.6"
+  },
+  "homepage": "https://ui.biu.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BiuHQ/ui.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/BiuHQ/ui/issues"
+  },
+  "keywords": [
+    "biuui",
+    "biudev",
+    "cli",
+    "shadcn",
+    "registry",
+    "react",
+    "ui",
+    "components"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

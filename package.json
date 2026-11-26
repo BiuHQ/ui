@@ -1,0 +1,26 @@
+{
+  "name": "biu-ui-oss",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build:ui": "pnpm --filter @biudev/ui build",
+    "build:registry": "node scripts/build-registry.mjs --tier free --out-dir registry",
+    "typecheck": "tsc --noEmit",
+    "publish:ui": "pnpm --filter @biudev/ui publish --access public",
+    "publish:cli": "pnpm --filter @biudev/cli publish --access public"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3"
+  }
+}
