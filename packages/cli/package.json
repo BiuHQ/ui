@@ -5,6 +5,7 @@
   "description": "CLI installer for BIU UI components (zero Tailwind, single-file React 19 components).",
   "type": "module",
   "bin": {
+    "biu": "./src/index.mjs",
     "biuui": "./src/index.mjs"
   },
   "files": [

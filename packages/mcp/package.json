@@ -1,0 +1,41 @@
+{
+  "name": "@biudev/mcp",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Model Context Protocol (MCP) server for BIU UI — gives Claude Code, Cursor, Codex, and Windsurf exact props, DESIGN.md specs, AGENTS.md rules, and install commands.",
+  "type": "module",
+  "bin": {
+    "biu-mcp": "./src/index.mjs"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "homepage": "https://ui.biu.dev/mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BiuHQ/ui.git",
+    "directory": "packages/mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/BiuHQ/ui/issues"
+  },
+  "keywords": [
+    "biuui",
+    "biudev",
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "cursor",
+    "codex",
+    "react",
+    "ui"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

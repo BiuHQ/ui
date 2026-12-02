@@ -528,6 +528,93 @@
       ]
     },
     {
+      "name": "accordion",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/accordion.tsx",
+          "target": "@ui/biu/accordion.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/slider.tsx",
+          "target": "@ui/biu/slider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "date-range-picker",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "registryDependencies": [
+        "calendar"
+      ],
+      "files": [
+        {
+          "path": "components/date-range-picker.tsx",
+          "target": "@ui/biu/date-range-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "model-picker",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/model-picker.tsx",
+          "target": "@ui/biu/model-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/progress.tsx",
+          "target": "@ui/biu/progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "file-upload",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": false,
+      "files": [
+        {
+          "path": "components/file-upload.tsx",
+          "target": "@ui/biu/file-upload.tsx"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "tier": "free",
+      "type": "registry:ui",
+      "baseUi": true,
+      "files": [
+        {
+          "path": "components/color-picker.tsx",
+          "target": "@ui/biu/color-picker.tsx"
+        }
+      ]
+    },
+    {
       "name": "app-shell-flat",
       "tier": "free",
       "type": "registry:block",
@@ -568,6 +655,68 @@
         {
           "path": "components/auth-screen.tsx",
           "target": "@ui/biu/auth-screen.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pricing-table-block",
+      "tier": "free",
+      "type": "registry:block",
+      "baseUi": false,
+      "registryDependencies": [
+        "tokens"
+      ],
+      "files": [
+        {
+          "path": "components/pricing-table-block.tsx",
+          "target": "@ui/biu/pricing-table-block.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-start-block",
+      "tier": "free",
+      "type": "registry:block",
+      "baseUi": true,
+      "registryDependencies": [
+        "tokens",
+        "chat-composer",
+        "model-picker"
+      ],
+      "files": [
+        {
+          "path": "components/ai-start-block.tsx",
+          "target": "@ui/biu/ai-start-block.tsx"
+        }
+      ]
+    },
+    {
+      "name": "bento-hero-block",
+      "tier": "free",
+      "type": "registry:block",
+      "baseUi": false,
+      "registryDependencies": [
+        "tokens"
+      ],
+      "files": [
+        {
+          "path": "components/bento-hero-block.tsx",
+          "target": "@ui/biu/bento-hero-block.tsx"
+        }
+      ]
+    },
+    {
+      "name": "changelog-block",
+      "tier": "free",
+      "type": "registry:block",
+      "baseUi": false,
+      "registryDependencies": [
+        "tokens"
+      ],
+      "files": [
+        {
+          "path": "components/changelog-block.tsx",
+          "target": "@ui/biu/changelog-block.tsx"
         }
       ]
     },

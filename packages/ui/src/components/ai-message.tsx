@@ -514,10 +514,18 @@ export function AiMessage({
         bodyNodes = renderInlineCitations(para, `p${pIdx}`);
       } else {
         const segments: ReactNode[] = [];
+        const markers = citationMap.size > 0
+          ? Array.from(para.matchAll(/\[([^\]]+)\]/g)).filter((match) => citationMap.has(match[1]))
+          : [];
+        const preserveCitation = (offset: number) => {
+          const index = offset - paraStart;
+          const marker = markers.find((match) => match.index < index && index < match.index + match[0].length);
+          return marker ? paraStart + marker.index : offset;
+        };
         let cursor = paraStart;
         for (const b of overlapping) {
-          const segStart = Math.max(paraStart, b.start);
-          const segEnd = Math.min(paraEnd, b.end);
+          const segStart = preserveCitation(Math.max(paraStart, b.start));
+          const segEnd = preserveCitation(Math.min(paraEnd, b.end));
           if (segStart > cursor) {
             segments.push(
               <Fragment key={`s-${cursor}`}>
@@ -579,6 +587,12 @@ export function AiMessage({
   const hasFooterActions =
     !streaming && (canCopy || Boolean(onRetry) || canFeedback || Boolean(branch) || Boolean(extraActions));
 
+  const citedBody = useMemo(() => {
+    if (children !== undefined || !content) return null;
+    return renderCitedText(content);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [children, content, streaming, citationMap, citationVariant, hoveredCitationId, labels.openSource, onCitationClick]);
+
   return (
     <>
       <style href="biu-ai-message-v1" precedence="default">
@@ -630,9 +644,7 @@ export function AiMessage({
                 {children}
                 {streaming && <span data-biu="am-cursor" aria-hidden="true" />}
               </>
-            ) : content ? (
-              renderCitedText(content)
-            ) : null}
+            ) : citedBody}
           </div>
 
           {citations && citations.length > 0 && (

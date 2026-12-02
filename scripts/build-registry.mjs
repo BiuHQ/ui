@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { constants, watch } from 'node:fs';
+import { constants, readFileSync, watch } from 'node:fs';
 import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
-const registryVersion = '0.1.0';
-const registryPath = `/r/${registryVersion}`;
 const packageRoot = new URL('../packages/ui/', import.meta.url);
+export const registryVersion = JSON.parse(readFileSync(new URL('package.json', packageRoot), 'utf8')).version;
+export const registryPath = `/r/${registryVersion}`;
 const defaultOut = fileURLToPath(new URL(`../apps/web/public${registryPath}`, import.meta.url));
 const defaultProOut = fileURLToPath(new URL(`../apps/web/.registry-pro/${registryVersion}`, import.meta.url));
 const registrySchema = 'https://ui.shadcn.com/schema/registry.json';
@@ -18,12 +18,12 @@ function itemMetadata({ files, ...item }) {
   return { ...item, files: files.map(({ content, ...file }) => file) };
 }
 
-function resolveTier(entry) {
-  const tier = entry.tier ?? 'free';
-  if (tier !== 'free' && tier !== 'pro') {
-    throw new Error(`Invalid tier "${tier}" on registry item "${entry.name}"`);
+export function validateRegistryTiers(catalog) {
+  for (const { name, tier } of catalog.items) {
+    if (tier !== 'free' && tier !== 'pro') {
+      throw new Error(`Invalid tier "${tier}" on registry item "${name}". Expected "free" or "pro".`);
+    }
   }
-  return tier;
 }
 
 export async function registryDocuments(base = process.env.BIU_REGISTRY_BASE || '', { tier = 'all' } = {}) {
@@ -31,24 +31,34 @@ export async function registryDocuments(base = process.env.BIU_REGISTRY_BASE || 
     throw new Error(`Invalid registry tier "${tier}". Expected "free", "pro", or "all".`);
   }
   base = base.replace(/\/$/, '');
+  const bundleDependencies = !base && tier !== 'pro';
   const catalog = JSON.parse(await readFile(new URL('registry.json', packageRoot), 'utf8'));
+  validateRegistryTiers(catalog);
   const entries = new Map(catalog.items.map(entry => [entry.name, entry]));
+  const targetOwners = new Map();
 
-  // Enforce strict Open Core boundary: Free items may never depend on Pro items.
+  // Enforce strict Open Core boundary and unique file targets across items.
   for (const entry of catalog.items) {
-    const entryTier = resolveTier(entry);
+    for (const file of entry.files ?? []) {
+      if (!file.target) continue;
+      const existing = targetOwners.get(file.target);
+      if (existing) {
+        throw new Error(`Registry target collision for "${file.target}" between "${existing}" and "${entry.name}"`);
+      }
+      targetOwners.set(file.target, entry.name);
+    }
     for (const depName of entry.registryDependencies ?? []) {
       const dep = entries.get(depName);
       if (!dep) {
         throw new Error(`Registry item "${entry.name}" depends on missing item "${depName}"`);
       }
-      if (entryTier === 'free' && resolveTier(dep) === 'pro') {
+      if (entry.tier === 'free' && dep.tier === 'pro') {
         throw new Error(`Free registry item "${entry.name}" cannot depend on Pro item "${depName}"`);
       }
     }
   }
 
-  const selectedEntries = catalog.items.filter(entry => tier === 'all' || resolveTier(entry) === tier);
+  const selectedEntries = catalog.items.filter(entry => tier === 'all' || entry.tier === tier);
 
   function dependencies(entry, visited = new Set()) {
     if (visited.has(entry.name)) return [];
@@ -58,7 +68,7 @@ export async function registryDocuments(base = process.env.BIU_REGISTRY_BASE || 
 
   const neededEntries = new Set();
   for (const entry of selectedEntries) {
-    for (const part of base ? [entry] : dependencies(entry)) {
+    for (const part of bundleDependencies ? dependencies(entry) : [entry]) {
       neededEntries.add(part);
     }
   }
@@ -71,7 +81,7 @@ export async function registryDocuments(base = process.env.BIU_REGISTRY_BASE || 
   const items = selectedEntries.map(entry => {
     // URL installs require absolute dependency URLs. Bundle local dependencies when
     // the web server's eventual origin is unknown at build time.
-    const included = base ? [entry] : dependencies(entry);
+    const included = bundleDependencies ? dependencies(entry) : [entry];
     const itemFiles = new Map();
     for (const part of included) {
       for (const file of part.files) {
@@ -82,8 +92,11 @@ export async function registryDocuments(base = process.env.BIU_REGISTRY_BASE || 
       name: entry.name,
       type: entry.type,
       ...(included.some(part => part.baseUi) ? { dependencies: [catalog.baseUiDependency] } : {}),
-      ...(base && entry.registryDependencies?.length
-        ? { registryDependencies: entry.registryDependencies.map(dep => `${base}/${dep}.json`) }
+      ...(!bundleDependencies && entry.registryDependencies?.length
+        ? { registryDependencies: entry.registryDependencies.map(dep => {
+            if (tier === 'pro' && entries.get(dep).tier === 'pro') return '@biudev-pro/' + dep;
+            return base ? base + '/' + dep + '.json' : '@biudev/' + dep;
+          }) }
         : {}),
       files: [...itemFiles.values()],
     };
@@ -94,7 +107,7 @@ export async function registryDocuments(base = process.env.BIU_REGISTRY_BASE || 
     index: {
       $schema: registrySchema,
       name: tier === 'pro' ? `${catalog.name}-pro` : catalog.name,
-      homepage: base || registryPath,
+      homepage: tier === 'pro' ? '/api/r/pro' : base || registryPath,
       items: items.map(itemMetadata),
     },
   };

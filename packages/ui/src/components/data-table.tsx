@@ -539,11 +539,18 @@ export function DataTable<T>({
 
   const indexedRows = useMemo(() => {
     const seen = new Map<string, number>();
+    const baseIds = data.map(resolveRawRowId);
+    const reservedIds = new Set(baseIds);
     return data.map((row, index) => {
-      const baseId = resolveRawRowId(row, index);
-      const count = seen.get(baseId) ?? 0;
-      seen.set(baseId, count + 1);
-      const id = count === 0 ? baseId : `${baseId}__dup_${count}`;
+      const baseId = baseIds[index];
+      let count = seen.get(baseId) ?? 0;
+      let id = baseId;
+      if (count > 0) {
+        do {
+          id = `${baseId}__dup_${count++}`;
+        } while (reservedIds.has(id));
+      }
+      seen.set(baseId, Math.max(1, count));
       return { row, id, index };
     });
   }, [data, resolveRawRowId]);
@@ -1116,7 +1123,7 @@ const css = `
   width:100%;
   background:var(--dt-bg);
   color:var(--dt-fg);
-  border-radius:var(--biu-radius-surface, 12px);
+  border-radius:var(--biu-radius-panel, 12px);
   box-shadow:var(--dt-ring);
   font:400 13px/20px var(--biu-font-sans, Inter,InterVariable,ui-sans-serif,system-ui,sans-serif);
   font-variant-numeric:tabular-nums;
@@ -1312,7 +1319,7 @@ const css = `
 }
 
 [data-biu="dt-popover"]{
-  min-width:176px;padding:4px;border-radius:var(--biu-radius-surface, 10px);
+  min-width:176px;padding:4px;border-radius:var(--biu-radius-panel, 10px);
   background:var(--biu-color-surface, #fff);color:var(--biu-color-text, #141416);
   box-shadow:0 0 0 .5px rgba(20,20,22,.1),0 10px 28px -8px rgba(20,20,22,.18);
   font:400 13px/20px var(--biu-font-sans, Inter,system-ui,sans-serif);

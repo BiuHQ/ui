@@ -9,7 +9,7 @@ export type SkeletonProps = Omit<ComponentPropsWithRef<'span'>, 'children'> & {
   width?: number | string;
   /** Height of the placeholder shape (`number` converts to `px`). Defaults to `12px` via CSS. */
   height?: number | string;
-  /** Corner radius (`number` converts to `px`, or CSS value like `"50%"`). Defaults to `6px`. */
+  /** Corner radius (`number` converts to `px`, or CSS value like `"50%"`). Defaults to `--biu-radius-xs` (`8px` in the default theme). */
   radius?: number | string;
   /** Shorthand for circular placeholders such as avatars; mirrors `width` or `height` if only one is supplied. */
   circle?: boolean;
@@ -242,7 +242,7 @@ const css = `
     --skl-sheen: rgba(255, 255, 255, .72);
     --skl-fill-classic: #efefef;
     --skl-sheen-classic: rgba(255, 255, 255, .82);
-    --skl-radius: var(--biu-radius-sm, 6px);
+    --skl-radius: var(--biu-radius-xs, 6px);
     --skl-speed: 1.6s;
     --skl-ease: cubic-bezier(.22, 1, .36, 1);
   }

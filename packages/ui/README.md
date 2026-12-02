@@ -3,7 +3,8 @@
 Self-contained React 19 UI primitives and starter blocks built on Base UI with zero Tailwind dependency and 4-layer scoped CSS.
 
 - **Docs & Live Previews**: https://ui.biu.dev
-- **Open Source Core (MIT)**: **41 UI primitives** (npm + shadcn Registry) & **2 starter blocks** (shadcn Registry / CLI)
+- **AI Coding Agent Specs**: [`DESIGN.md`](https://ui.biu.dev/DESIGN.md) · [`AGENTS.md`](https://ui.biu.dev/AGENTS.md) · [`/llms.txt`](https://ui.biu.dev/llms.txt)
+- **Open Source Core (MIT)**: **48 UI primitives** (npm + shadcn Registry) & **6 starter blocks** (shadcn Registry / CLI)
 
 ## Install via shadcn CLI (Recommended)
 
@@ -26,24 +27,28 @@ npx shadcn@latest add @biudev/auth-screen @biudev/app-shell-flat
 
 ## Install UI Primitives via npm
 
+Run this command when the package is available on the public npm Registry.
+
 ```bash
-pnpm add @biudev/ui @base-ui/react
+pnpm add @biudev/ui
 ```
 
 ```tsx
 import { BiuTokens, Button, Sidebar } from '@biudev/ui';
 ```
 
-*(Starter blocks `app-shell-flat`, `auth-screen` are delivered as editable source via shadcn Registry or `@biudev/cli`.)*
+*(Starter blocks `app-shell-flat`, `auth-screen`, `pricing-table-block`, `ai-start-block`, `bento-hero-block`, `changelog-block` are delivered as editable source via shadcn Registry or `@biudev/cli`.)*
 
 ## Install via BIU CLI
+
+Run these commands when the CLI is available on the public npm Registry.
 
 ```bash
 npx @biudev/cli init
 npx @biudev/cli add button sidebar chat-composer
 ```
 
-## Included UI Primitives (41)
+## Included UI Primitives (48)
 
 - `scroll-area`
 - `radio-group`
@@ -86,15 +91,30 @@ npx @biudev/cli add button sidebar chat-composer
 - `thinking-state`
 - `otp-input`
 - `hover-card`
+- `accordion`
+- `slider`
+- `date-range-picker`
+- `model-picker`
+- `progress`
+- `file-upload`
+- `color-picker`
 
-## Included Starter Blocks (2 · Registry / CLI)
+## Included Starter Blocks (6 · Registry / CLI)
 
 - `app-shell-flat`
 - `auth-screen`
+- `pricing-table-block`
+- `ai-start-block`
+- `bento-hero-block`
+- `changelog-block`
 
 ## BIU UI Pro
 
 Advanced production workspaces (Kanban Board, Spreadsheet Grid, Event & Social Calendars, AI Chat Screen, Agent Inbox Workspace, Run Inspector, Settings Workspace, Charts, and Decision/Approval/Tool Cards) are part of **BIU UI Pro** — preview them live at https://ui.biu.dev/pricing.
+
+## Release verification
+
+The public repository’s **Publish OSS to npm** workflow builds and packs a tagged snapshot in dry-run mode by default. Publishing requires npm trusted publishing configured for this repository’s `publish.yml` workflow for each package. The workflow skips versions that are already present on npm.
 
 ## License
 

@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Combobox } from '@base-ui/react/combobox';
-import { flushSync } from 'react-dom';
 import { ScrollArea } from './scroll-area';
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -48,12 +47,12 @@ export function CommandMenu({ groups, onRun, onClose, placeholder = 'Type a comm
         const ordered = [...currentFiltered.filter(g => g.id === 'suggestions'), ...currentFiltered.filter(g => g.id !== 'suggestions')];
         let item = ordered.flatMap(g => g.commands).find(cmd => !cmd.disabled && cmd.keys?.includes(event.key));
         if (!item) {
-          const suggestions = currentGroups.find(g => g.id === 'suggestions')?.commands;
-          const rawItem = suggestions?.[Number(event.key) - 1];
-          const keyIsAssigned = suggestions?.some(cmd => cmd.keys?.includes(event.key));
-          if (!keyIsAssigned && rawItem && !rawItem.disabled && !rawItem.keys?.some(key => /^\d$/.test(key))
-            && currentFiltered.some(g => g.id === 'suggestions' && g.commands.some(c => c.id === rawItem.id))) {
-            item = rawItem;
+          const allSuggestions = currentGroups.find(g => g.id === 'suggestions')?.commands;
+          const keyIsAssigned = allSuggestions?.some(cmd => cmd.keys?.includes(event.key));
+          const filteredSuggestions = currentFiltered.find(g => g.id === 'suggestions')?.commands;
+          const candidate = filteredSuggestions?.[Number(event.key) - 1];
+          if (!keyIsAssigned && candidate && !candidate.disabled && !candidate.keys?.some(key => /^\d$/.test(key))) {
+            item = candidate;
           }
         }
         if (item) { currentOnRun(item.id); setAnnouncement(item.label); }
@@ -81,9 +80,17 @@ export function CommandMenu({ groups, onRun, onClose, placeholder = 'Type a comm
         const at = sectionIds.indexOf(current?.group ?? sectionIds[0]);
         const next = sectionIds[(at + (event.key === 'PageUp' ? -1 : 1) + sectionIds.length) % sectionIds.length];
         const target = visible.findIndex(item => item.group === next);
-        const index = Math.max(0, visible.findIndex(item => item.id === current?.id));
-        const count = (target - index + visible.length) % visible.length;
-        for (let i = 0; i < count; i++) flushSync(() => input.current?.dispatchEvent(new globalThis.KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true}))); 
+        const targetItem = visible[target];
+        const targetNode = targetItem
+          ? [...(list.current?.querySelectorAll<HTMLElement>('[data-biu="command-item"]') ?? [])].find(
+              node => node.dataset.commandId === targetItem.id,
+            )
+          : null;
+        if (targetNode) {
+          targetNode.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+          targetNode.scrollIntoView?.({ block: 'nearest' });
+          setLit(true);
+        }
       }
     }
   }
@@ -106,7 +113,7 @@ const css = `
 [data-biu="command-menu"] *{box-sizing:border-box}[data-biu="command-search"]{cursor:text;display:flex;align-items:center;gap:10px;height:48px;padding:0 12px 0 14px;border-bottom:1px solid rgba(0,0,0,.06);color:#888}[data-biu="command-search"] svg{width:16px;height:16px;flex:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round}[data-biu="command-search"] input{flex:1;min-width:0;padding:0;border:0;outline:0;background:transparent;color:inherit;font:inherit}[data-biu="command-search"] input::placeholder{color:#aaa}[data-biu="command-search"] input{color:#171717}
 [data-slot="command-list-scroll"] [data-biu="scroll-viewport"]{overscroll-behavior:contain}
 [data-biu="command-list"]{position:relative;padding:0 4px 4px}
-[data-biu="command-group"]{position:static}[data-biu="command-group-label"]{display:block;padding:10px 8px 4px;color:#888;text-transform:uppercase;font-size:10px;line-height:16px;letter-spacing:.04em}
+[data-biu="command-group"]{position:static}[data-biu="command-group-label"]{display:block;padding:10px 8px 4px;color:#888;text-transform:uppercase;font-size:11px;line-height:16px;letter-spacing:.04em}
 [data-biu="command-highlight"]{position:absolute;top:0;left:4px;right:4px;border-radius:var(--biu-radius-control, 11px);background:var(--biu-color-hover, rgba(20,20,22,.05));opacity:0;pointer-events:none}[data-biu="command-highlight"][data-visible]{opacity:1}[data-biu="command-highlight"][data-ready]{transition:transform var(--biu-duration-base, 200ms) var(--biu-ease-out, cubic-bezier(.22,1,.36,1)),height var(--biu-duration-base, 200ms) var(--biu-ease-out, cubic-bezier(.22,1,.36,1)),opacity 100ms}
 [data-biu="command-item"]{position:relative;display:flex;align-items:center;gap:var(--biu-space-8, 8px);width:100%;min-height:36px;border:0;border-radius:var(--biu-radius-control, 11px);padding:0 8px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}[data-biu="command-item"][data-disabled]{opacity:.4;cursor:default}[data-biu="command-icon"]{display:grid;place-items:center;flex:none;width:20px;height:20px;color:#777}[data-biu="command-icon"] svg{max-width:100%;max-height:100%}[data-biu="command-text"]{display:flex;align-items:baseline;gap:var(--biu-space-8, 8px);min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}[data-biu="command-text"]>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}[data-biu="command-hint"]{overflow:hidden;text-overflow:ellipsis;color:#999;font-size:12px}[data-biu="command-keys"]{display:flex;gap:3px;flex:none;color:#999}[data-biu="command-menu"] kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border:1px solid rgba(0,0,0,.1);border-radius:6px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.08);color:inherit;font-family:var(--biu-font-mono, ui-monospace,monospace);font-size:10px;line-height:16px}
 [data-biu="command-item"]:active:not([data-disabled]){transform:scale(.99)}

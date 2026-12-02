@@ -107,7 +107,7 @@ function CollapsedAncestorsMenu({
         }
       />
       <BasePopover.Portal>
-        <BasePopover.Positioner side="bottom" align="start" sideOffset={6} style={{ zIndex: 60 }}>
+        <BasePopover.Positioner data-biu="breadcrumb-positioner" side="bottom" align="start" sideOffset={6}>
           <BasePopover.Popup data-biu="breadcrumb-popover" aria-label="Hidden path segments">
             <div
               ref={listRef}
@@ -295,6 +295,7 @@ export function Breadcrumb({
 const css = `
 @layer components.biu-tokens, components.biu-base, components.biu-appearance, components.biu-theme;
 @layer components.biu-base {
+[data-biu="breadcrumb-positioner"]{z-index:var(--biu-breadcrumb-z-index, 60)}
 [data-biu="breadcrumb"]{
   --bc-fg:var(--biu-color-text, #141416);
   --bc-muted:var(--biu-color-supporting, rgba(20,20,22,.56));

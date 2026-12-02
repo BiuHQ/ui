@@ -465,9 +465,9 @@ const css = `
 
 @layer components.biu-tokens {
   [data-biu="thinking-state"] {
-    --ts-ink: rgba(15, 23, 42, .88);
-    --ts-muted: rgba(15, 23, 42, .56);
-    --ts-faint: rgba(15, 23, 42, .36);
+    --ts-ink: rgba(15, 23, 42, .9);
+    --ts-muted: rgba(15, 23, 42, .66);
+    --ts-faint: rgba(15, 23, 42, .6);
     --ts-bg: rgba(15, 23, 42, .03);
     --ts-chip-bg: #ffffff;
     --ts-hover: rgba(15, 23, 42, .048);
@@ -844,8 +844,8 @@ const css = `
 @layer components.biu-appearance {
   html[data-appearance="dark"] [data-biu="thinking-state"] {
     --ts-ink: rgba(248, 250, 252, .92);
-    --ts-muted: rgba(248, 250, 252, .6);
-    --ts-faint: rgba(248, 250, 252, .38);
+    --ts-muted: rgba(248, 250, 252, .72);
+    --ts-faint: rgba(248, 250, 252, .62);
     --ts-bg: rgba(255, 255, 255, .04);
     --ts-chip-bg: #1c1d22;
     --ts-hover: rgba(255, 255, 255, .07);
@@ -856,9 +856,19 @@ const css = `
 }
 
 @layer components.biu-theme {
+  html[data-biu-theme="comic"] [data-biu="thinking-state"] {
+    --ts-ink: #171717;
+    --ts-muted: #404040;
+    --ts-faint: #4b4b4b;
+  }
   html[data-biu-theme="comic"] [data-biu="thinking-state"][data-variant="card"] {
     border: 2px solid #171717;
     box-shadow: 2px 2px 0 #171717;
+  }
+  html[data-biu-theme="comic"][data-appearance="dark"] [data-biu="thinking-state"] {
+    --ts-ink: #f5edc8;
+    --ts-muted: #d6cea9;
+    --ts-faint: #c6be99;
   }
   html[data-biu-theme="comic"][data-appearance="dark"] [data-biu="thinking-state"][data-variant="card"] {
     border-color: #f5edc8;

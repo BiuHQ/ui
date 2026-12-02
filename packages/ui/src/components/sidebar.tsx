@@ -1350,9 +1350,9 @@ const css = `
 [data-biu="sidebar-primary-icon"]{position:relative;display:grid;place-items:center;width:18px;height:18px}
 [data-biu="sidebar-primary-icon"] svg{width:16px;height:16px}
 [data-biu="sidebar-primary-badge"]{
-  position:absolute;top:-5px;right:-7px;min-width:14px;height:14px;padding:0 3.5px;
-  border-radius:999px;background:#ef4444;color:#fff;font-size:9px;font-weight:700;
-  line-height:14px;text-align:center;font-variant-numeric:tabular-nums;
+  position:absolute;top:-5px;right:-7px;min-width:15px;height:15px;padding:0 4px;
+  border-radius:999px;background:#dc2626;color:#fff;font-size:10px;font-weight:700;
+  line-height:15px;text-align:center;font-variant-numeric:tabular-nums;
 }
 [data-biu="sidebar-primary-label"]{font-size:9.5px;line-height:1.1;font-weight:550;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [data-biu="sidebar-primary-footer"]{flex:none;display:grid;place-items:center;padding-top:4px}
@@ -1523,7 +1523,7 @@ const css = `
 [data-biu="sidebar-promo-title"]{font-size:12px;font-weight:560;line-height:1.4;color:var(--sb-fg)}
 [data-biu="sidebar-promo-link"]{
   justify-self:start;padding:0;border:0;background:transparent;color:var(--sb-muted);
-  font:500 11.5px/1.4 inherit;display:inline-flex;align-items:center;gap:3px;cursor:pointer;
+  font-family:inherit;font-size:11.5px;font-weight:500;line-height:1.4;display:inline-flex;align-items:center;gap:3px;cursor:pointer;
 }
 [data-biu="sidebar-promo-link"]:hover{color:var(--sb-fg)}
 

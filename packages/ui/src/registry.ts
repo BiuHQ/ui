@@ -23,11 +23,12 @@ export const biuRegistry = registryData as {
 };
 
 const tierByName = new Map<string, BiuRegistryTier>(
-  biuRegistry.items.map((item) => [item.name, item.tier ?? 'free']),
+  biuRegistry.items.map((item) => [item.name, item.tier]),
 );
 
-export function getItemTier(name: string): BiuRegistryTier {
-  return tierByName.get(name) ?? 'free';
+export function getItemTier(name: string): BiuRegistryTier | undefined {
+  const tier = tierByName.get(name);
+  return tier === 'free' || tier === 'pro' ? tier : undefined;
 }
 
 export function isProItem(name: string): boolean {

@@ -300,7 +300,7 @@ const css = `
 [data-biu="avatar"]{
   --av-size:32px;
   --av-font:12px;
-  --av-bg:rgba(20,20,22,.07);
+  --av-bg:var(--biu-color-active, rgba(20,20,22,.07));
   --av-fg:var(--biu-color-text, #141416);
   --av-ring-bg:var(--biu-color-surface, #fff);
   position:relative;display:inline-flex;flex:none;width:var(--av-size);height:var(--av-size);
@@ -312,6 +312,8 @@ const css = `
 [data-biu="avatar"][data-size="md"]{--av-size:34px;--av-font:12px}
 [data-biu="avatar"][data-size="lg"]{--av-size:42px;--av-font:14px}
 [data-biu="avatar"][data-size="xl"]{--av-size:54px;--av-font:17px}
+
+html[data-appearance="dark"] [data-biu="avatar"]{--av-bg:var(--biu-color-active, rgba(255,255,255,.11))}
 
 [data-biu="avatar-frame"]{
   display:grid;place-items:center;width:100%;height:100%;overflow:hidden;
@@ -328,7 +330,7 @@ const css = `
   box-shadow:0 0 0 2px var(--av-ring-bg),0 0 0 3.5px var(--av-fg);
 }
 [data-biu="avatar"][data-overflow] [data-biu="avatar-frame"]{
-  background:rgba(20,20,22,.06);color:var(--biu-color-supporting, rgba(20,20,22,.68));
+  color:var(--biu-color-supporting, rgba(20,20,22,.68));
   font-weight:600;
 }
 [data-biu="avatar-img"]{display:block;width:100%;height:100%;object-fit:cover}

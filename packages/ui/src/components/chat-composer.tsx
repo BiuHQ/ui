@@ -452,6 +452,14 @@ export function ChatComposer({
     [attachments, setAttachments],
   );
 
+  const stopVoice = useCallback(() => {
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    recognition?.stop?.();
+    setListening(false);
+    onVoiceChange?.(false);
+  }, [onVoiceChange]);
+
   const isBusy = status === 'streaming' || status === 'submitted';
   const canSend = !!onSubmit && !disabled && !isBusy && (text.trim().length > 0 || attachments.length > 0);
 
@@ -461,35 +469,32 @@ export function ChatComposer({
       const trimmed = candidate.trim();
       if (!onSubmit || disabled || isBusy) return;
       if (trimmed.length === 0 && attachments.length === 0) return;
+      if (listening || recognitionRef.current) stopVoice();
       onSubmit({
         text: trimmed,
         attachments: [...attachments],
         modelId: activeModel?.id,
         approvalModeId: activeApproval?.id,
       });
-      if (controlledValue === undefined) setInternalValue('');
-      if (controlledAttachments === undefined) setInternalAttachments([]);
+      if (controlledValue === undefined && text) setText('');
+      if (controlledAttachments === undefined && attachments.length) setAttachments([]);
     },
     [
       text,
       disabled,
       isBusy,
       attachments,
+      listening,
+      stopVoice,
       onSubmit,
       activeModel?.id,
       activeApproval?.id,
       controlledValue,
       controlledAttachments,
+      setText,
+      setAttachments,
     ],
   );
-
-  const stopVoice = useCallback(() => {
-    const recognition = recognitionRef.current;
-    recognitionRef.current = null;
-    recognition?.stop?.();
-    setListening(false);
-    onVoiceChange?.(false);
-  }, [onVoiceChange]);
 
   const toggleVoice = useCallback(() => {
     if (disabled) return;

@@ -1,0 +1,55 @@
+name: Publish OSS to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Public OSS release tag to verify or publish'
+        type: string
+        required: true
+      dry_run:
+        description: 'Validate the tagged packages without publishing'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-oss-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - uses: pnpm/action-setup@v6.1.0
+        with:
+          version: 12.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Verify tagged packages
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          node scripts/oss-release.mjs version "$RELEASE_TAG"
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm build:ui
+          node scripts/oss-release.mjs pack "$RELEASE_TAG"
+
+      - name: Publish tagged packages with npm trusted publishing
+        if: inputs.dry_run == false
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: node scripts/oss-release.mjs publish "$RELEASE_TAG"

@@ -4,7 +4,7 @@ CLI installer for copying self-contained BIU UI React 19 component and starter b
 
 ## Quick start
 
-Initialize configuration (`biuui.json`) in your React / Next.js / Vite project:
+After this package is published, initialize configuration (`biuui.json`) in your React / Next.js / Vite project:
 
 ```bash
 npx @biudev/cli init

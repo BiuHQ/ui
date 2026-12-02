@@ -3,6 +3,7 @@ import React, {
   memo,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -81,6 +82,7 @@ export type AppShellUser = {
 };
 
 export type AppShellFlatLabels = {
+  skipToContent?: string;
   searchPlaceholder: string;
   commandDialogTitle: string;
   mainMenuAria: string;
@@ -202,6 +204,8 @@ export type AppShellFlatProps = {
   /** Uncontrolled initial right workspace panel open state. Defaults to `true`. */
   defaultWorkspaceOpen?: boolean;
   onWorkspaceOpenChange?: (open: boolean) => void;
+  /** Increment to reveal the right workspace panel on narrow screens. */
+  workspaceOpenRequest?: number;
   /** Fired when an internal shell action runs (workspace menu, user menu, share, changelog, etc.). */
   onAction?: (action: string) => void;
   /** Localized UI labels. */
@@ -219,6 +223,7 @@ type WorkspaceTab = {
 };
 
 const DEFAULT_LABELS: AppShellFlatLabels = {
+  skipToContent: 'Skip to content',
   searchPlaceholder: 'Search…',
   commandDialogTitle: 'Command menu',
   mainMenuAria: 'Main menu',
@@ -882,6 +887,7 @@ export function AppShellFlat({
   workspaceOpen: controlledWorkspaceOpen,
   defaultWorkspaceOpen = true,
   onWorkspaceOpenChange,
+  workspaceOpenRequest,
   onAction,
   labels: labelsProp,
   className,
@@ -889,6 +895,8 @@ export function AppShellFlat({
 }: AppShellFlatProps) {
   const labels = useMemo(() => ({ ...DEFAULT_LABELS, ...labelsProp }), [labelsProp]);
   const rootRef = useRef<HTMLDivElement>(null);
+  const workspaceTabsId = useId();
+  const mainContentId = `asf-main-${workspaceTabsId}`;
 
   // Local workspace switcher + account preferences
   const [currentWorkspace, setCurrentWorkspace] = useState(workspaceProp);
@@ -968,10 +976,12 @@ export function AppShellFlat({
 
   // Mobile overlay drawer (used below 900px container width)
   const [drawerOpen, setDrawerOpen] = useState<'side' | 'work' | null>(null);
+  const previousOpenRequest = useRef(workspaceOpenRequest);
   const [isNarrow, setIsNarrow] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
   const workspaceRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
+  const mainContentRef = useRef<HTMLElement>(null);
   const sidebarOpener = useRef<HTMLButtonElement>(null);
   const workspaceOpener = useRef<HTMLButtonElement>(null);
   const previousDrawer = useRef<typeof drawerOpen>(null);
@@ -979,6 +989,12 @@ export function AppShellFlat({
   const visibleDrawer = isNarrow && (drawerOpen !== 'work' || hasWorkspacePanel) ? drawerOpen : null;
   const sidebarHidden = isNarrow ? visibleDrawer !== 'side' : isHidden;
   const workspaceHidden = isNarrow ? visibleDrawer !== 'work' : !workOpen;
+
+  useLayoutEffect(() => {
+    if (previousOpenRequest.current === workspaceOpenRequest) return;
+    previousOpenRequest.current = workspaceOpenRequest;
+    if (isNarrow && hasWorkspacePanel) setDrawerOpen('work');
+  }, [hasWorkspacePanel, isNarrow, workspaceOpenRequest]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -1059,8 +1075,16 @@ export function AppShellFlat({
     'Q3 launch notes\n- Confirm billing webhook retries\n- Share final design tokens link\n- Review onboarding funnel conversion',
   );
   const tabSeq = useRef(2);
+  const pendingTabFocusRef = useRef<string | null>(null);
 
   const activeTab = tabs.find((t) => t.id === activeTabId) ?? tabs[0];
+
+  useLayoutEffect(() => {
+    const targetId = pendingTabFocusRef.current;
+    if (!targetId) return;
+    pendingTabFocusRef.current = null;
+    rootRef.current?.ownerDocument.getElementById(`${workspaceTabsId}-${targetId}`)?.focus();
+  }, [tabs, activeTabId, workspaceTabsId]);
 
   const openOrCreateTab = useCallback(
     (spec: Omit<WorkspaceTab, 'id'>, forceNewTab = false) => {
@@ -1086,21 +1110,31 @@ export function AppShellFlat({
 
   const closeTab = useCallback(
     (id: string) => {
+      const doc = rootRef.current?.ownerDocument;
+      const activeEl = doc?.activeElement;
+      const closingTabEl = activeEl instanceof Element ? activeEl.closest('[data-biu="asf-tab"]') : null;
+      const closingTrigger = doc?.getElementById(`${workspaceTabsId}-${id}`) ?? null;
+      const restoreFocus = Boolean(closingTabEl && closingTrigger && closingTabEl.contains(closingTrigger));
       setTabs((prev) => {
         if (prev.length <= 1) {
           const reset: WorkspaceTab = { id: `tab-${tabSeq.current++}`, kind: 'new', title: labels.newTab };
+          if (restoreFocus) pendingTabFocusRef.current = reset.id;
           setActiveTabId(reset.id);
           return [reset];
         }
         const idx = prev.findIndex((t) => t.id === id);
         const next = prev.filter((t) => t.id !== id);
+        const fallbackId = next[Math.max(0, idx - 1)].id;
         if (id === activeTabId) {
-          setActiveTabId(next[Math.max(0, idx - 1)].id);
+          setActiveTabId(fallbackId);
+          if (restoreFocus) pendingTabFocusRef.current = fallbackId;
+        } else if (restoreFocus) {
+          pendingTabFocusRef.current = next.some((t) => t.id === activeTabId) ? activeTabId : fallbackId;
         }
         return next;
       });
     },
-    [activeTabId, labels.newTab],
+    [activeTabId, labels.newTab, workspaceTabsId],
   );
 
   // Scoped Cmd/Ctrl+K hotkey when focus is inside the shell
@@ -1123,7 +1157,7 @@ export function AppShellFlat({
     resizeCleanupRef.current = null;
   }, []);
 
-  // Drag resize logic for left sidebar & right workspace panel
+  // Drag resize logic for left sidebar & right workspace panel (DOM-direct during drag, commit on pointerup)
   const startResize = (which: 'side' | 'work') => (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     event.preventDefault();
@@ -1133,6 +1167,8 @@ export function AppShellFlat({
     const startX = event.clientX;
     let dragCollapsed = collapsed;
     const startW = which === 'side' ? (dragCollapsed ? RAIL_W : sideWidth) : workWidth;
+    let liveWidth = which === 'side' ? sideWidth : workWidth;
+    let widthDirty = false;
     setResizing(which);
 
     const onMove = (moveEvent: PointerEvent) => {
@@ -1143,17 +1179,30 @@ export function AppShellFlat({
           if (!dragCollapsed) {
             dragCollapsed = true;
             setCollapsed(true);
+            target.setAttribute('aria-valuenow', String(RAIL_W));
           }
         } else {
           if (dragCollapsed) {
             dragCollapsed = false;
             setCollapsed(false);
           }
-          setSideWidth(Math.max(MIN_SIDE_W, Math.min(MAX_SIDE_W, Math.round(raw))));
+          const next = Math.max(MIN_SIDE_W, Math.min(MAX_SIDE_W, Math.round(raw)));
+          if (next !== liveWidth) {
+            liveWidth = next;
+            widthDirty = true;
+            rootRef.current?.style.setProperty('--asf-side-w', `${next}px`);
+            target.setAttribute('aria-valuenow', String(next));
+          }
         }
       } else {
         const raw = startW - dx;
-        setWorkWidth(Math.max(MIN_WORK_W, Math.min(MAX_WORK_W, Math.round(raw))));
+        const next = Math.max(MIN_WORK_W, Math.min(MAX_WORK_W, Math.round(raw)));
+        if (next !== liveWidth) {
+          liveWidth = next;
+          widthDirty = true;
+          rootRef.current?.style.setProperty('--asf-work-w', `${next}px`);
+          target.setAttribute('aria-valuenow', String(next));
+        }
       }
     };
 
@@ -1165,6 +1214,10 @@ export function AppShellFlat({
     };
 
     const onUp = () => {
+      if (widthDirty) {
+        if (which === 'side') setSideWidth(liveWidth);
+        else setWorkWidth(liveWidth);
+      }
       setResizing(null);
       cleanup();
     };
@@ -1724,6 +1777,16 @@ export function AppShellFlat({
             } as CSSProperties
           }
         >
+          <a
+            data-biu="asf-skip-link"
+            href={`#${mainContentId}`}
+            onClick={(event) => {
+              event.preventDefault();
+              mainContentRef.current?.focus();
+            }}
+          >
+            {labels.skipToContent ?? 'Skip to content'}
+          </a>
           {/* Mobile scrim for narrow container drawers */}
           {visibleDrawer && (
             <div
@@ -2320,12 +2383,14 @@ export function AppShellFlat({
 
             <div data-biu="asf-main-surface" data-flush={flushMain || undefined}>
               {flushMain ? (
-                <main data-biu="asf-main" data-flush="">
+                <main ref={mainContentRef} id={mainContentId} tabIndex={-1} data-biu="asf-main" data-flush="">
                   {children ?? renderDefaultMain()}
                 </main>
               ) : (
                 <ScrollArea style={{ flex: 1, minHeight: 0 }}>
-                  <main data-biu="asf-main">{children ?? renderDefaultMain()}</main>
+                  <main ref={mainContentRef} id={mainContentId} tabIndex={-1} data-biu="asf-main">
+                    {children ?? renderDefaultMain()}
+                  </main>
                 </ScrollArea>
               )}
             </div>
@@ -2365,7 +2430,7 @@ export function AppShellFlat({
                 <div data-biu="asf-panel-title">{panelTitle ?? labels.workspaceAria}</div>
               ) : (
                 <div data-biu="asf-tabstrip" role="tablist" aria-label={labels.workspaceAria}>
-                  {tabs.map((tab) => {
+                  {tabs.map((tab, index) => {
                     const selected = tab.id === activeTab?.id;
                     const tabIcon =
                       tab.kind === 'terminal'
@@ -2384,9 +2449,26 @@ export function AppShellFlat({
                         <button
                           type="button"
                           role="tab"
+                          id={`${workspaceTabsId}-${tab.id}`}
+                          aria-controls={`${workspaceTabsId}-panel`}
                           aria-selected={selected}
+                          tabIndex={selected ? 0 : -1}
                           data-biu="asf-tab-trigger"
                           onClick={() => setActiveTabId(tab.id)}
+                          onKeyDown={(event) => {
+                            const { key, currentTarget } = event;
+                            const reverse = getComputedStyle(currentTarget).direction === 'rtl';
+                            const nextIndex = key === 'Home' ? 0
+                              : key === 'End' ? tabs.length - 1
+                                : key === 'ArrowRight' || key === 'ArrowLeft'
+                                  ? (index + ((key === 'ArrowRight') !== reverse ? 1 : -1) + tabs.length) % tabs.length
+                                  : null;
+                            if (nextIndex === null) return;
+                            event.preventDefault();
+                            const next = tabs[nextIndex].id;
+                            setActiveTabId(next);
+                            currentTarget.ownerDocument.getElementById(`${workspaceTabsId}-${next}`)?.focus();
+                          }}
                         >
                           <span data-biu="asf-tab-icon" aria-hidden="true">
                             {tabIcon}
@@ -2435,7 +2517,12 @@ export function AppShellFlat({
               </Tooltip>
             </div>
 
-            <div data-biu="asf-work-sheet">
+            <div
+              data-biu="asf-work-sheet"
+              role={panel === undefined ? 'tabpanel' : undefined}
+              id={panel === undefined ? `${workspaceTabsId}-panel` : undefined}
+              aria-labelledby={panel === undefined && activeTab ? `${workspaceTabsId}-${activeTab.id}` : undefined}
+            >
               <ScrollArea style={{ flex: 1, minHeight: 0 }}>
                 <div data-biu="asf-work-body">
                   {panel !== undefined ? panel : activeTab?.kind === 'new' && (
@@ -2699,7 +2786,7 @@ const css = `
     container-name: asf;
     width: 100%;
     height: 100%;
-    min-height: 620px;
+    min-height: min(620px, 100dvh);
   }
   [data-biu="app-shell-flat"] {
     position: relative;
@@ -2722,6 +2809,25 @@ const css = `
   }
   [data-biu="app-shell-flat"][data-has-rail] {
     grid-template-columns: var(--asf-rail-w, 52px) var(--asf-side-col) minmax(0, 1fr) var(--asf-work-col);
+  }
+  [data-biu="asf-skip-link"] {
+    position: absolute;
+    z-index: 30;
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    padding: 6px 12px;
+    border-radius: var(--biu-radius-control, 8px);
+    background: var(--asf-panel);
+    color: var(--asf-ink);
+    outline: 2px solid var(--biu-color-focus, #0077ff);
+  }
+  [data-biu="asf-skip-link"]:not(:focus) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   [data-biu="app-shell-flat"][data-has-topbar]:not([data-has-bottombar]) {
     grid-template-rows: auto minmax(0, 1fr);

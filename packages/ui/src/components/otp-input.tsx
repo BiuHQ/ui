@@ -398,7 +398,16 @@ export function OtpInput({
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (locked) return;
     const raw = e.target.value;
-    updateCode(raw);
+    const next = sanitizeCode(raw, pattern, length);
+    const prev = prevCodeRef.current;
+    const rawSel = e.target.selectionStart;
+    let nextCursor: number | undefined;
+    if (rawSel !== null && rawSel < raw.length) {
+      nextCursor = sanitizeCode(raw.slice(0, rawSel), pattern, length).length;
+    } else if (prev.length === next.length && activeIndex < length - 1 && next[activeIndex] !== prev[activeIndex]) {
+      nextCursor = activeIndex + 1;
+    }
+    updateCode(raw, nextCursor);
   };
 
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {

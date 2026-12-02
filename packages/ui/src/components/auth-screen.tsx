@@ -28,10 +28,12 @@ export type AuthScreenProps = {
   onSignUp?: (payload: { name: string; email: string; password: string }) => unknown;
   /** Verifies the entered code. Return or resolve `false`, throw, or reject to show a failure. */
   onVerifyOtp?: (payload: { email: string; code: string }) => unknown;
+  /** Sends the sign-in code. Return or resolve `false`, throw, or reject to keep the password view open. */
+  onSendOtp?: (payload: { email: string }) => unknown;
   /** Requests a reset link. Return or resolve `false`, throw, or reject to show a failure. */
   onSendResetLink?: (payload: { email: string }) => unknown;
-  /** Fired when an OAuth provider button is clicked. */
-  onOAuth?: (provider: 'github' | 'google') => void;
+  /** Starts OAuth. Return or resolve `false`, throw, or reject to show a failure. */
+  onOAuth?: (provider: 'github' | 'google') => unknown;
   /** Heading tag used for the auth card title. Defaults to `'h1'`; pass `'h2'` when embedded under a page `<h1>`. */
   headingAs?: 'h1' | 'h2';
   className?: string;
@@ -48,6 +50,7 @@ export function AuthScreen({
   onSignIn,
   onSignUp,
   onVerifyOtp,
+  onSendOtp,
   onSendResetLink,
   onOAuth,
   headingAs: HeadingTag = 'h1',
@@ -59,6 +62,7 @@ export function AuthScreen({
   const [mode, setMode] = useState<AuthScreenMode>(defaultMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState(defaultEmail ?? (demo || previewOtp ? 'alex@acme.com' : ''));
+  const [challengedEmail, setChallengedEmail] = useState(defaultMode === 'otp' ? defaultEmail : undefined);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -119,11 +123,15 @@ export function AuthScreen({
       setError('Enter your full name to create an account.');
       return;
     }
-    if (password.length < 6) {
+    if (mode === 'sign-up' && password.length < 6) {
       setError('Password must be at least 6 characters.');
       return;
     }
     if (mode === 'sign-in') {
+      if (!password) {
+        setError('Enter your password.');
+        return;
+      }
       if (onSignIn) {
         void runAction(
           () => onSignIn({ email, password }),
@@ -141,6 +149,44 @@ export function AuthScreen({
         );
       } else if (demo) setNotice(`Demo account creation completed for ${accountName}.`);
       else setError('Account creation is unavailable.');
+    }
+  };
+
+  const requestOtp = () => {
+    if (requestRef.current) return;
+    if (previewOtp || (challengedEmail && email === challengedEmail)) {
+      switchMode('otp');
+      return;
+    }
+    if (!onSendOtp || !onVerifyOtp) return;
+    if (!email.includes('@')) {
+      setError('Enter a valid work email address.');
+      return;
+    }
+    setError('');
+    setNotice('');
+    void runAction(
+      () => onSendOtp({ email }),
+      () => {
+        setChallengedEmail(email);
+        switchMode('otp');
+      },
+      () => setError('Unable to send a verification code. Please try again.'),
+    );
+  };
+
+  const startOAuth = (provider: 'github' | 'google', name: string) => {
+    if (requestRef.current) return;
+    setError('');
+    setNotice('');
+    if (onOAuth) {
+      void runAction(
+        () => onOAuth(provider),
+        () => setNotice(`Continuing with ${name} SSO…`),
+        () => setError(`Unable to start ${name} sign-in. Please try again.`),
+      );
+    } else if (demo) {
+      setNotice(`Demo ${name} sign-in started.`);
     }
   };
 
@@ -209,7 +255,7 @@ export function AuthScreen({
               <Badge size="sm" tone="neutral">v2.0</Badge>
             </div>
             <div data-biu="as-brand-quote">
-              <h2>Ship autonomous workflows with human-grade clarity.</h2>
+              <strong data-biu="as-brand-tagline">Ship autonomous workflows with human-grade clarity.</strong>
               <p>
                 Compose multi-agent chat, inbox approvals, trace waterfalls, and real-time telemetry from one cohesive
                 design system.
@@ -248,7 +294,9 @@ export function AuthScreen({
                 {mode === 'forgot' && 'Reset your password'}
               </HeadingTag>
               <p>
-                {mode === 'sign-in' && 'Welcome back — continue with SSO or your work credentials.'}
+                {mode === 'sign-in' && (onOAuth || demo
+                  ? 'Welcome back — continue with SSO or your work credentials.'
+                  : 'Welcome back. Sign in with your work credentials.')}
                 {mode === 'sign-up' && 'Start free with 100K monthly tokens and 3 AI agents.'}
                 {mode === 'otp' && (previewOtp
                   ? `Use ${previewCode} to preview verification for ${email}.`
@@ -270,7 +318,7 @@ export function AuthScreen({
 
             {(mode === 'sign-in' || mode === 'sign-up') && (
               <>
-                <div data-biu="as-oauth">
+                {(onOAuth || demo) && <><div data-biu="as-oauth">
                   <Button
                     variant="secondary"
                     size="sm"
@@ -281,10 +329,7 @@ export function AuthScreen({
                         <path d="M8 1.3a6.7 6.7 0 0 0-2.12 13.06c.34.06.46-.14.46-.32v-1.15c-1.86.4-2.25-.9-2.25-.9-.3-.77-.74-.98-.74-.98-.6-.42.05-.41.05-.41.67.05 1.02.69 1.02.69.6 1.02 1.56.72 1.94.55.06-.43.23-.72.42-.89-1.49-.17-3.05-.74-3.05-3.3 0-.73.26-1.33.69-1.8-.07-.17-.3-.85.07-1.77 0 0 .56-.18 1.84.69a6.4 6.4 0 0 1 3.36 0c1.28-.87 1.84-.69 1.84-.69.37.92.14 1.6.07 1.77.43.47.69 1.07.69 1.8 0 2.57-1.57 3.13-3.06 3.3.24.2.45.61.45 1.24v1.84c0 .18.12.39.46.32A6.7 6.7 0 0 0 8 1.3Z" />
                       </svg>
                     }
-                    onClick={() => {
-                      onOAuth?.('github');
-                      setNotice('Continuing with GitHub SSO…');
-                    }}
+                    onClick={() => startOAuth('github', 'GitHub')}
                   >
                     Continue with GitHub
                   </Button>
@@ -301,22 +346,20 @@ export function AuthScreen({
                         <path d="M8 4.07c.95 0 1.8.33 2.48.97l1.86-1.86A6.47 6.47 0 0 0 8 1.5a6.49 6.49 0 0 0-5.8 3.58l2.16 1.67C4.87 5.21 6.31 4.07 8 4.07Z" fill="#EA4335" />
                       </svg>
                     }
-                    onClick={() => {
-                      onOAuth?.('google');
-                      setNotice('Continuing with Google SSO…');
-                    }}
+                    onClick={() => startOAuth('google', 'Google')}
                   >
                     Continue with Google
                   </Button>
                 </div>
 
-                <Separator label="or" />
+                <Separator label="or" /></>}
 
                 <form data-biu="as-form" onSubmit={handlePasswordSubmit}>
                   {mode === 'sign-up' && (
                     <TextField
                       label="Full name"
                       placeholder="Alex Morgan"
+                      autoComplete="name"
                       value={name}
                       disabled={pending}
                       onChange={(e) => setName(e.currentTarget.value)}
@@ -326,6 +369,7 @@ export function AuthScreen({
                     label="Work email"
                     type="email"
                     placeholder="you@company.com"
+                    autoComplete="email"
                     value={email}
                     disabled={pending}
                     onChange={(e) => setEmail(e.currentTarget.value)}
@@ -333,16 +377,19 @@ export function AuthScreen({
                   <TextField
                     label="Password"
                     type="password"
-                    placeholder="At least 6 characters"
+                    placeholder={mode === 'sign-up' ? 'At least 6 characters' : undefined}
+                    autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
                     value={password}
                     disabled={pending}
                     onChange={(e) => setPassword(e.currentTarget.value)}
                   />
                   {mode === 'sign-in' && (
                     <div data-biu="as-links">
-                      <button type="button" data-biu="as-link" onClick={() => switchMode('otp')}>
-                        Sign in with 6-digit code
-                      </button>
+                      {(previewOtp || (onVerifyOtp && (onSendOtp || (challengedEmail && email === challengedEmail)))) && (
+                        <button type="button" data-biu="as-link" disabled={pending} onClick={requestOtp}>
+                          Sign in with 6-digit code
+                        </button>
+                      )}
                       <button type="button" data-biu="as-link" onClick={() => switchMode('forgot')}>
                         Forgot password?
                       </button>
@@ -496,7 +543,7 @@ const css = `
     gap: 10px;
     max-width: 340px;
   }
-  [data-biu="as-brand-quote"] h2 {
+  [data-biu="as-brand-tagline"] {
     margin: 0;
     font-size: 24px;
     line-height: 1.2;

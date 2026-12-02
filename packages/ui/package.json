@@ -11,6 +11,8 @@
   "files": [
     "dist",
     "README.md",
+    "DESIGN.md",
+    "AGENTS.md",
     "LICENSE"
   ],
   "scripts": {

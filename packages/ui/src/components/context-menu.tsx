@@ -123,7 +123,7 @@ function ContextMenuList({ items }: { items: ContextMenuItem[] }) {
                 </svg>
               </BaseContextMenu.SubmenuTrigger>
               <BaseContextMenu.Portal>
-                <BaseContextMenu.Positioner side="right" sideOffset={4} alignOffset={-4} style={{ zIndex: 70 }}>
+                <BaseContextMenu.Positioner data-biu="cm-positioner" side="right" sideOffset={4} alignOffset={-4}>
                   <BaseContextMenu.Popup data-biu="cm-popup">
                     <ContextMenuList items={item.items} />
                   </BaseContextMenu.Popup>
@@ -239,7 +239,7 @@ export function ContextMenu({ items, children, onOpenChange, className }: Contex
           {children}
         </BaseContextMenu.Trigger>
         <BaseContextMenu.Portal container={dialogViewport}>
-          <BaseContextMenu.Positioner anchor={keyboardAnchor} sideOffset={2} style={{ zIndex: 70 }}>
+          <BaseContextMenu.Positioner data-biu="cm-positioner" anchor={keyboardAnchor} sideOffset={2}>
             <BaseContextMenu.Popup data-biu="cm-popup">
               <ContextMenuList items={items} />
             </BaseContextMenu.Popup>
@@ -254,6 +254,7 @@ const css = `
 @layer components.biu-tokens, components.biu-base, components.biu-appearance, components.biu-theme;
 @layer components.biu-base {
 [data-biu="cm-trigger"]{display:block}
+[data-biu="cm-positioner"]{z-index:var(--biu-context-menu-z-index, 70)}
 [data-biu="cm-popup"]{
   --cm-bg:var(--biu-color-surface, #fff);
   --cm-fg:var(--biu-color-text, #141416);
@@ -261,7 +262,7 @@ const css = `
   --cm-hover:var(--biu-color-hover, rgba(20,20,22,.055));
   --cm-danger:#c92a2a;
   --cm-danger-hover:rgba(201,42,42,.09);
-  min-width:208px;max-width:290px;padding:4px;border-radius:var(--biu-radius-surface, 10px);
+  min-width:208px;max-width:290px;padding:4px;border-radius:var(--biu-radius-panel, 10px);
   background:var(--cm-bg);color:var(--cm-fg);outline:none;
   box-shadow:0 0 0 .5px rgba(20,20,22,.1),0 14px 36px -8px rgba(20,20,22,.22);
   font:400 13px/18px var(--biu-font-sans, Inter,InterVariable,ui-sans-serif,system-ui,sans-serif);
