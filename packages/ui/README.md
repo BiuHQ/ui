@@ -1,5 +1,14 @@
 # BIU UI
 
+[![Version](https://img.shields.io/badge/version-0.1.0-0969DA?style=flat&logo=semver&logoColor=white)](https://ui.biu.dev)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2EA44F?style=flat&logo=opensourceinitiative&logoColor=white)](https://github.com/BiuHQ/ui/blob/main/LICENSE)
+[![React 19](https://img.shields.io/badge/React-19-087EA4?style=flat&logo=react&logoColor=61DAFB)](https://react.dev)
+[![Base UI 1.9](https://img.shields.io/badge/Base%20UI-1.9-18181B?style=flat&logo=baseui&logoColor=white)](https://base-ui.com)
+[![Zero Tailwind](https://img.shields.io/badge/Tailwind-0%20runtime-06B6D4?style=flat&logo=tailwindcss&logoColor=white)](https://ui.biu.dev/DESIGN.md)
+[![shadcn Registry](https://img.shields.io/badge/registry-shadcn-18181B?style=flat&logo=shadcnui&logoColor=white)](https://ui.biu.dev/r/0.1.0/registry.json)
+[![Docs](https://img.shields.io/badge/docs-ui.biu.dev-2563EB?style=flat&logo=readthedocs&logoColor=white)](https://ui.biu.dev)
+[![GitHub Stars](https://img.shields.io/github/stars/BiuHQ/ui?style=flat&logo=github&color=E3B341)](https://github.com/BiuHQ/ui)
+
 Self-contained React 19 UI primitives and starter blocks built on Base UI with zero Tailwind dependency and 4-layer scoped CSS.
 
 - **Docs & Live Previews**: https://ui.biu.dev
